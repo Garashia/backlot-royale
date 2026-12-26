@@ -69,8 +69,10 @@ function makeSet(){
       layer(m,x,0,2,1.6,.05,'!#efad67');layer(m,x,0,2,.75,.055,'!#e89c52');
     }
   }
-  function reset(){for(const p of panels){p.angle=0;p.hits.length=0}}
+  let version=0;
+  function reset(){version++;for(const p of panels){p.angle=0;p.hits.length=0}}
   function mark(side,x,y,size){
+    version++;
     const panel=panels[side*16+clamp(Math.floor((x+16)/2),0,15)];
     panel.hits.push({x,y,size,rot:r()*TAU});
     if(panel.hits.length>3)panel.hits.shift();
@@ -101,7 +103,7 @@ function makeSet(){
       pop();pop();
     }
   }
-  return {draw,mark,split,reset};
+  return {draw,mark,split,reset,get version(){return version}};
 }
 
 // The view model is rendered separately so it never intersects a wall.

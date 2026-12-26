@@ -19,11 +19,10 @@ const gfx=soft||(()=>{
     uniform vec3 eye;
     uniform vec2 lens;
     uniform float flash;
-    uniform float indoor;
     attribute vec3 pos, normal, rgb;
-    varying vec3 tint;
-    varying vec3 light;
-    varying float depth;
+    varying mediump vec3 tint;
+    varying mediump vec3 light;
+    varying mediump float depth;
     void main(){
       vec3 p=(model*vec4(pos,1.)).xyz;
       vec3 q=view*(p-eye);
@@ -35,9 +34,9 @@ const gfx=soft||(()=>{
     }`);
   stage(gl.FRAGMENT_SHADER,`
     precision mediump float;
-    varying vec3 tint;
-    varying vec3 light;
-    varying float depth;
+    varying mediump vec3 tint;
+    varying mediump vec3 light;
+    varying mediump float depth;
     uniform float indoor;
     void main(){
       vec3 n=gl_FrontFacing?light:-light;

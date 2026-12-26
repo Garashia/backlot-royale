@@ -62,6 +62,25 @@ function makeSoftware(canvas) {
       }
     }
   }
+  // Reject whole batches of nearby triangles together on CPU-only devices.
+  const bounds=new WeakMap(), batch=48*27;
+  function clusters(data){
+    if(bounds.has(data))return bounds.get(data);
+    const list=[];
+    for(let i=0;i<data.length;i+=batch){
+      let x=Infinity,y=Infinity,z=Infinity,a=-Infinity,b=-Infinity,c=-Infinity;
+      const end=Math.min(data.length,i+batch);
+      for(let k=i;k<end;k+=9){
+        const u=data[k],v=data[k+1],w=data[k+2];
+        x=Math.min(x,u);a=Math.max(a,u);
+        y=Math.min(y,v);b=Math.max(b,v);
+        z=Math.min(z,w);c=Math.max(c,w);
+      }
+      list.push((a+x)/2,(b+y)/2,(c+z)/2,Math.sqrt((a-x)**2+(b-y)**2+(c-z)**2)/2);
+    }
+    bounds.set(data,list);
+    return list;
+  }
   let v,m,flash,scale;
   function raster(i,x,y,z,a,b,c,r,s,t){
     const iz=1/z,ic=1/c,it=1/t;
@@ -105,7 +124,17 @@ function makeSoftware(canvas) {
   function draw(data,model,lit=0){
     const p=mul(view,model);
     m=model;v=data;flash=lit;scale=1/(Math.hypot(m[0],m[1],m[2])||1);
-    for(let i=0;i<data.length;i+=27){
+    const list=clusters(data), fx=w*.5/focal,fy=h*.5/focal,rx=Math.sqrt(1+fx*fx),ry=Math.sqrt(1+fy*fy);
+    for(let j=0,i=0;j<list.length;j+=4,i+=batch){
+      const x=list[j],y=list[j+1],z=list[j+2],r=list[j+3]/scale;
+      const cz=x*p[2]+y*p[6]+z*p[10]+p[14];
+      if(cz+r<near||Math.abs(x*p[0]+y*p[4]+z*p[8]+p[12])>cz*fx+r*rx||
+        Math.abs(x*p[1]+y*p[5]+z*p[9]+p[13])>cz*fy+r*ry)continue;
+      renderBatch(data,p,i,Math.min(i+batch,data.length));
+    }
+  }
+  function renderBatch(data,p,start,end){
+    for(let i=start;i<end;i+=27){
       const ax=data[i],ay=data[i+1],az=data[i+2],
         bx=data[i+9],by=data[i+10],bz=data[i+11],
         cx=data[i+18],cy=data[i+19],cz=data[i+20];
@@ -120,5 +149,15 @@ function makeSoftware(canvas) {
       else raster(i,x,y,z,a,b,c,r,s,t);
     }
   }
-  return {camera,draw,clear,present};
+  // Reuse the static scenery and depth buffer while the player aims from a standstill.
+  let oldKey,bg,zmap;
+  function scenery(revision,render){
+    if(revision===null){oldKey=null;render();return}
+    const key=[revision,w,h,focal,inside,...view].join('|');
+    if(oldKey===key){pixels.set(bg);depth.set(zmap);return}
+    render();
+    if(!bg||bg.length!==pixels.length){bg=new Uint32Array(pixels.length);zmap=new Float32Array(bg.length)}
+    bg.set(pixels);zmap.set(depth);oldKey=key;
+  }
+  return {camera,draw,clear,present,scenery};
 }

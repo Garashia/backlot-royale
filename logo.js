@@ -36,6 +36,6 @@
     out+=u+'y="14" stroke-width="16" fill="'+ink+'"/>'+u+'stroke-width="15" fill="'+ink+'"/>'+u+'y="8" stroke="#a84120" stroke-width="2" fill="#a84120"/>'+u+'stroke-width="6" fill="'+ink+'"/>'+u+'fill="url(#'+id+')" stroke="none"/>';
   }
   out+='<g fill="#371e29" stroke-width="3"><path d="M65 345L575 345L558 389H82Z"/></g></g>';
-  out+='<g fill="#ffd33d"><use href="#star" transform="translate(121 367) scale(.42)"/><use href="#star" transform="translate(519 367) scale(.42)"/></g><text x="320" y="376" text-anchor="middle" font-size="26" letter-spacing="2.1" font-family="sans-serif" font-weight="900" fill="#fff3ce">ひとり用バトルロワイヤル FPS</text>';
+  out+='<g fill="#ffd33d"><use href="#star" transform="translate(103 367) scale(.42)"/><use href="#star" transform="translate(537 367) scale(.42)"/></g><text x="320" y="376" text-anchor="middle" font-size="25" letter-spacing="1.5" textLength="380" lengthAdjust="spacingAndGlyphs" font-family="sans-serif" font-weight="900" fill="#fff3ce">ひとり用バトルロワイヤル FPS</text>';
   $('logo').innerHTML=out;
 })();

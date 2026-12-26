@@ -273,14 +273,16 @@ function makeTown() {
     scrub.add(thorn,0,0,0,rand()*pi,rand()*pi,rand()*pi)
   }
   spot.cyl(0,0,0,.246,.246,.001,'#b76040',7)
-  function draw(t=0){
+  function draw(){
     blocks.draw()
     props.draw()
+  }
+  function tumble(t){
     const x=t*1.96%28-14,z=1.03+Math.sin(t*2.1)*.092
     if(Math.abs(x)<7.32) {
       scrub.draw(x,.33+Math.abs(Math.sin(t*5.4))*.146,z,.1,Math.sin(t*4)*.4,-t*6.11)
       spot.draw(x+.13,.017,z-.076)
     }
   }
-  return { draw, solids }
+  return { draw, tumble, solids }
 }

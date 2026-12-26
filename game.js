@@ -13,12 +13,13 @@ shade.ball(0,0,0,.66,.006,.45,'!#252338',12,2);
 parts[1].box(0,0,0,.06,.24,.042,'!#fffbe4');
 parts[2].box(0,0,0,.062,.17,.049,'!#ffc02d');
 parts[3].box(0,0,0,.075,.36,.12,'#bd7940');
+let cpuBudget=310000,slowFrames=0;
 let W,H,aspect,ratio,fov,portrait,globalTime=0,lastTime=0,frame=0,muted=false;
 function resize(){
   W=innerWidth;H=innerHeight;aspect=W/H;portrait=aspect<=1;
   ratio=min(2,devicePixelRatio||1);
   overlay.width=Math.round(W*ratio);overlay.height=Math.round(H*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);
-  const r=min(ratio,Math.sqrt((soft?(mode==='home'?760000:310000):1950000)/(W*H)));
+  const r=min(ratio,Math.sqrt((soft?(mode==='home'?760000:cpuBudget):1950000)/(W*H)));
   scene.width=Math.round(W*r);scene.height=Math.round(H*r);
   if(gl)gl.viewport(0,0,scene.width,scene.height);
 }
@@ -26,8 +27,17 @@ function clearWorld(){
   if(gl){gl.clearColor(.19,.7,.94,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}
   else soft.clear();
 }
+function staticView(broken,t){
+  function render(){
+    if(broken>=0)studio.draw(t);
+    backdrop.draw(broken);town.draw();
+  }
+  if(soft)soft.scenery(broken>=0&&broken<3?null:backdrop.version,render);
+  else render();
+  town.tumble(t);
+}
 function drawHome(t){
-  const sway=sin(t*.31)*.06;
+  const sway=soft?0:sin(t*.31)*.06;
   let x,y,z,yaw,sy=0;
   if(portrait){
     const size=min(.436,aspect*.875);
@@ -48,7 +58,7 @@ function drawHome(t){
     gfx.camera(sway,y,9,0,.015,f);
     yaw=-atan2(x,9-z)-.07;
   }
-  backdrop.draw(-1);town.draw(t);
+  staticView(-1,t);
   shadow.draw(x+.16,.033,z-.08,0,0,0,1.04);
   hero(x,sy,z,yaw,t,0,'idle',0);
   if(soft)soft.present();
@@ -58,16 +68,18 @@ function drawHome(t){
 function world(){
   const g=game,p=player;
   const shake=g.shake*(g.shake>.13?.056:.061),yaw=p.yaw+rand(-shake,shake);
-  const y=1.46+sin(p.step*2)*p.stride*.026;
-  const pitch=p.pitch+p.kick*.014+rand(-shake,shake);
+  const y=1.46+(p.stride<.035?0:sin(p.step*2)*p.stride*.026);
+  const pitch=p.pitch+(soft?0:p.kick*.014)+rand(-shake,shake);
   fov=clamp(1.52/aspect,1.12,1.59)+p.rush*.67;
   gfx.camera(p.x,y,p.z,yaw,pitch,fov,clamp(g.broken*.5));
-  if(g.broken>=0)studio.draw(g.t);
-  backdrop.draw(g.broken);town.draw(g.t);
+  staticView(g.broken,g.t);
   for(const a of g.birds.slice(1)){
     if((a.id===11&&!g.entered)||a.dead>=.64)continue;
     const d=dist(p,a),outside=edge(a)>16;
-    if(d>2&&((a.x-p.x)*sin(yaw)-(a.z-p.z)*cos(yaw))<-.5)continue;
+    const depth=(a.x-p.x)*sin(yaw)-(a.z-p.z)*cos(yaw);
+    const side=(a.x-p.x)*cos(yaw)+(a.z-p.z)*sin(yaw);
+    if(d>2&&(depth< -1.6||abs(side)>(depth+3.3)*Math.tan(fov/2)*aspect+1.9))continue;
+    if(d<.76&&p.rush)continue;
     (outside?shade:shadow).draw(a.x+.08,.029,a.z-.04,0,0,0,.92-a.lift*.16);
     const dead=a.hp===0;
     push(a.x,a.lift+(dead?sin(a.dead*4.9)*1.65:0),a.z,0,0,dead?a.dead*8:0,dead?max(.002,1-a.dead*1.57):1);
@@ -349,6 +361,14 @@ function animate(now){
   const dt=lastTime?clamp((now-lastTime)/1000,0,.12):0;
   lastTime=now;globalTime+=dt;
   if(mode==='play'){
+    if(soft&&cpuBudget>165000){
+      if(dt>.047)slowFrames++;
+      else slowFrames=max(0,slowFrames-1);
+      if(slowFrames>=12){
+        cpuBudget=165000;
+        resize();
+      }
+    }
     controls();
     accumulated+=dt;
     while(accumulated>=1/90&&mode==='play'){tick(1/90);accumulated-=1/90}
