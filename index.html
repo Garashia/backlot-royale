@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#211626">
+<meta name="description" content="西部劇の撮影現場で、最後の一羽まで戦え！ PC・スマホで遊べる、ひとり用バトルロワイヤルFPS。">
+<title>BACKLOT ROYALE ｜ バックロット・ロワイヤル</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23ffbb11' stroke='%2331192a' stroke-width='4' d='M32 4L40 22L60 24L45 37L50 58L32 47L14 58L19 37L4 24L24 22Z'/%3E%3C/svg%3E">
+</head>
+<body>
+<canvas id="scene"></canvas><div id="vignette"></div><canvas id="overlay"></canvas>
+<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<symbol id="volume" viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/><path d="M15 8Q19 12 15 16M18 4Q26 12 18 20"/></symbol>
+<symbol id="silent" viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/><path d="M16 9L22 15M22 9L16 15"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4H9 M15 4H20V9M20 15V20H15M9 20H4V15"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M2 5Q6 3 12 6Q18 3 22 5V19Q17 17 12 20Q7 17 2 19ZM12 6V20"/></symbol>
+<symbol id="tri" viewBox="0 0 24 24"><path d="M6 3L21 12L6 21Z" fill="currentColor"/></symbol>
+<symbol id="hold" viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" stroke-width="4"/></symbol>
+<symbol id="aim" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M1 12H6M18 12H23M12 1V6M12 18V23"/><circle cx="12" cy="12" r="1" fill="currentColor"/></symbol>
+<symbol id="rush" viewBox="0 0 24 24"><path d="M3 5L11 12L3 19M13 5L21 12L13 19" stroke-width="3.5"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></symbol>
+</defs></svg>
+<div id="home">
+  <div id="rec"><i></i>REC <span id="clock">00:00:00</span></div>
+  <main id="title">
+    <h1><svg id="logo" role="img" aria-label="BACKLOT ROYALE ひとり用バトルロワイヤル FPS" viewBox="0 -5 640 405"></svg></h1>
+    <div id="buttons">
+      <button class="primary" id="play"><svg><use href="#tri"/></svg>プレイ</button>
+      <button class="secondary" id="help"><svg><use href="#book"/></svg>遊び方</button>
+    </div>
+  </main>
+  <div class="corner bl"></div><div class="corner br"></div>
+</div>
+<div id="tools">
+  <button class="icon" id="audio" aria-label="サウンドを切り替え"><svg><use id="soundIcon" href="#volume"/></svg></button>
+  <button class="icon" id="full" aria-label="全画面を切り替え"><svg><use href="#expand"/></svg></button>
+</div>
+<div id="game" hidden>
+  <button id="pause" class="icon" aria-label="一時停止"><svg><use href="#hold"/></svg></button>
+  <div id="touch">
+    <div id="pad"><i id="thumb"></i></div>
+    <button class="round" id="fire" aria-label="射撃"><svg><use href="#aim"/></svg></button>
+    <button class="round" id="dash" aria-label="突進"><svg><use href="#rush"/></svg></button>
+  </div>
+</div>
+<div id="modal" hidden>
+ <section id="panel" role="dialog" aria-modal="true" aria-labelledby="heading">
+  <button class="icon" id="close" aria-label="閉じる"><svg><use href="#cross"/></svg></button>
+  <small id="label"></small><h2 id="heading"></h2>
+  <div id="manual">
+   <p>自分と敵の計12羽。最後の一羽まで生き残れ！<br>敵同士も撃ち合う。突進で相手を吹っ飛ばせ。</p>
+   <div class="keylist pc"><span>移動</span><b>W A S D</b><span>照準 / 射撃</span><b>マウス / 左クリック</b><span>突進 / リロード</span><b>Space / R</b><span>一時停止</span><b>Esc / P</b></div>
+   <div class="keylist mobile"><span>移動</span><b>左スティック</b><span>照準</span><b>右側をスワイプ</b><span>射撃</span><b>照準ボタンを押しながら狙う</b><span>突進</span><b>右下の 》ボタン</b></div>
+   <p>弾切れで自動装填。赤い救急箱で回復。<br>荒野にヒビが入ったら、背景を撃ち抜こう。</p>
+  </div>
+  <div id="stats" hidden></div>
+  <div id="choices"><button class="primary" id="accept"></button><button class="secondary" id="exit">タイトルへ</button></div>
+ </section>
+</div>
+<div hidden id="unsupported">3D描画を開始できませんでした。WebGLが有効なブラウザで開いてください。</div>
+<script src="software.js"></script><script src="engine.js"></script><script src="logo.js"></script>
+<script src="town.js"></script><script src="actors.js"></script><script src="sound.js"></script>
+<script src="studio.js"></script><script src="set.js"></script><script src="arena.js"></script><script src="game.js"></script>
+</body></html>
